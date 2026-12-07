@@ -16,12 +16,10 @@
     <!-- ENCABEZADO INSTITUCIONAL -->
     <header class="bg-gray-800 p-4 md:p-6 shadow-lg border-b border-green-500 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <!-- Izquierda: Título y Subtítulo -->
             <div>
                 <h1 class="text-2xl md:text-3xl font-black text-white tracking-wider">ZOOM DEL VALLE</h1>
                 <p class="text-green-400 font-bold text-xs md:text-sm tracking-wide">Plataforma de videoanálisis</p>
             </div>
-            <!-- Derecha: Tu Logo Oficial en Círculo -->
             <div class="flex items-center">
                 <img src="https://raw.githubusercontent.com/uribematy2-blip/ZOOM-DEL-VALLE/35bf9d9e6c73866513e449e25f310f28f24623ff/LOGO%20ZOOM.jpg" alt="Logo Zoom del Valle" class="w-12 h-12 md:w-14 md:h-14 rounded-full border-2 border-green-500 object-cover shadow-[0_0_10px_rgba(34,197,94,0.4)]">
             </div>
@@ -31,14 +29,12 @@
     <!-- BARRA DE BÚSQUEDA Y CATEGORÍAS -->
     <div class="bg-gray-900 border-b border-gray-800 sticky top-[80px] md:top-[92px] z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-6 py-3 flex flex-col md:flex-row gap-4 items-center justify-between">
-            <!-- Buscador en Vivo -->
             <div class="w-full md:w-96 relative">
                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </span>
                 <input type="text" id="buscador-input" oninput="filtrarBusqueda()" placeholder="Buscar equipo, torneo o categoría..." class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-green-500 text-sm shadow-inner">
             </div>
-            <!-- Botones de Categorías -->
             <nav id="nav-categorias" class="w-full md:w-auto flex gap-2 overflow-x-auto hide-scroll pb-1 md:pb-0 snap-x">
                 <!-- Se generan dinámicamente -->
             </nav>
@@ -65,7 +61,7 @@
                     <h2 id="modal-titulo" class="text-xl md:text-2xl font-black text-white leading-tight mb-6"></h2>
                 </div>
                 <div class="flex gap-4">
-                    <button onclick="cerrarAbrirPago()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3.5 rounded-xl text-base transition shadow-lg flex items-center justify-center gap-2">
+                    <button onclick="cerrarAbrirPago()" id="modal-btn-comprar" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3.5 rounded-xl text-base transition shadow-lg flex items-center justify-center gap-2">
                         💳 COMPRAR ACCESO AHORA
                     </button>
                 </div>
@@ -90,6 +86,7 @@
     </a>
 
     <script>
+        const LOGO_URL = 'https://raw.githubusercontent.com/uribematy2-blip/ZOOM-DEL-VALLE/35bf9d9e6c73866513e449e25f310f28f24623ff/LOGO%20ZOOM.jpg';
         let allVideos = {};
         let currentCategory = 'TODAS';
         let selectedVideoId = null;
@@ -107,14 +104,19 @@
 
         function generarMenuCategorias() {
             const nav = document.getElementById('nav-categorias');
+            const tieneVivos = Object.values(allVideos).some(v => v.esVivo);
             const categoriasUnicas = [...new Set(Object.values(allVideos).map(v => v.categoria))];
-            
+
             let navHTML = `<button onclick="filtrarCategoria('TODAS')" class="btn-filtro activo snap-start px-4 py-2 border border-gray-700 rounded-full text-xs font-bold transition whitespace-nowrap text-gray-300 hover:border-green-500">TODAS</button>`;
-            
+
+            if (tieneVivos) {
+                navHTML += `<button onclick="filtrarCategoria('VIVOS')" class="btn-filtro snap-start px-4 py-2 border border-red-600/70 bg-red-950/40 rounded-full text-xs font-black transition whitespace-nowrap text-red-300 hover:bg-red-900/60">🔴 VIVOS</button>`;
+            }
+
             categoriasUnicas.forEach(cat => {
                 navHTML += `<button onclick="filtrarCategoria('${cat}')" class="btn-filtro snap-start px-4 py-2 border border-gray-700 rounded-full text-xs font-bold transition whitespace-nowrap text-gray-300 hover:border-green-500">${cat}</button>`;
             });
-            
+
             nav.innerHTML = navHTML;
         }
 
@@ -122,12 +124,17 @@
             currentCategory = cat;
             document.getElementById('buscador-input').value = '';
             document.querySelectorAll('.btn-filtro').forEach(btn => {
-                if (btn.innerText === cat) {
+                const coincide = (cat === 'VIVOS' && btn.innerText.includes('VIVOS')) || btn.innerText === cat;
+                if (coincide) {
                     btn.classList.add('activo');
-                    btn.classList.remove('text-gray-300', 'border-gray-700');
+                    btn.classList.remove('text-gray-300', 'text-red-300', 'border-gray-700');
                 } else {
                     btn.classList.remove('activo');
-                    btn.classList.add('text-gray-300', 'border-gray-700');
+                    if (btn.innerText.includes('VIVOS')) {
+                        btn.classList.add('text-red-300');
+                    } else {
+                        btn.classList.add('text-gray-300', 'border-gray-700');
+                    }
                 }
             });
             renderizarContenido();
@@ -140,18 +147,20 @@
         function renderizarContenido() {
             const main = document.getElementById('contenedor-principal');
             main.innerHTML = '';
-            
+
             const textoBusqueda = document.getElementById('buscador-input').value.toLowerCase().trim();
             let listaVideos = Object.values(allVideos);
-            
-            if (currentCategory !== 'TODAS') {
+
+            if (currentCategory === 'VIVOS') {
+                listaVideos = listaVideos.filter(v => v.esVivo);
+            } else if (currentCategory !== 'TODAS') {
                 listaVideos = listaVideos.filter(v => v.categoria === currentCategory);
             }
 
             if (textoBusqueda !== '') {
-                listaVideos = listaVideos.filter(v => 
-                    v.title.toLowerCase().includes(textoBusqueda) || 
-                    v.torneo.toLowerCase().includes(textoBusqueda) || 
+                listaVideos = listaVideos.filter(v =>
+                    v.title.toLowerCase().includes(textoBusqueda) ||
+                    v.torneo.toLowerCase().includes(textoBusqueda) ||
                     v.categoria.toLowerCase().includes(textoBusqueda)
                 );
             }
@@ -160,6 +169,48 @@
                 main.innerHTML = '<p class="text-gray-400 text-center text-lg mt-12">No se encontraron partidos o servicios con ese criterio.</p>';
                 return;
             }
+
+            // Ventana / Sección especial de TRANSMISIONES EN VIVO arriba cuando corresponde
+            const vivosEnLista = listaVideos.filter(v => v.esVivo);
+            if (vivosEnLista.length > 0 && (currentCategory === 'TODAS' || currentCategory === 'VIVOS')) {
+                let vivoHTML = `
+                    <section class="animate-fade-in bg-gradient-to-r from-red-950/70 via-gray-900 to-gray-900 border-2 border-red-500/80 rounded-2xl p-6 shadow-[0_0_25px_rgba(239,68,68,0.2)]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-block w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                                <h2 class="text-xl md:text-2xl font-black text-white tracking-wide uppercase">TRANSMISIONES EN VIVO</h2>
+                            </div>
+                            <span class="text-xs font-black uppercase tracking-wider bg-red-600 text-white px-3 py-1 rounded-full">ACCESO AL VIVO TRAS EL PAGO</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                `;
+
+                vivosEnLista.forEach(video => {
+                    vivoHTML += `
+                        <div class="bg-gray-800/95 rounded-2xl overflow-hidden border border-red-500/50 hover:border-red-400 transition-all duration-300 flex flex-col sm:flex-row shadow-lg cursor-pointer" onclick="openDetalleModal('${video.id}')">
+                            <div class="sm:w-48 h-40 sm:h-auto bg-gray-900 relative shrink-0">
+                                <img src="${video.thumbnail}" onerror="this.src='${LOGO_URL}'" class="w-full h-full object-cover opacity-85">
+                                <span class="absolute top-2 left-2 bg-red-600 text-white px-2.5 py-0.5 rounded text-xs font-black uppercase tracking-wider shadow">🔴 EN VIVO</span>
+                                <span class="absolute bottom-2 right-2 bg-black/90 px-2.5 py-1 rounded-md text-green-400 font-extrabold text-sm border border-gray-700">$${video.price}</span>
+                            </div>
+                            <div class="p-4 flex flex-col justify-between flex-grow">
+                                <div>
+                                    <p class="text-[11px] text-red-400 font-black uppercase tracking-widest mb-1">${video.torneo} • ${video.categoria}</p>
+                                    <h3 class="text-base font-black text-white leading-snug">${video.title}</h3>
+                                </div>
+                                <button onclick="event.stopPropagation(); openModal('${video.id}', 'vivo')" class="mt-4 w-full bg-red-600 hover:bg-red-500 text-white font-black py-2.5 rounded-xl text-sm transition shadow-md">
+                                    🔴 COMPRAR ACCESO AL VIVO
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                vivoHTML += `</div></section>`;
+                main.innerHTML += vivoHTML;
+            }
+
+            if (currentCategory === 'VIVOS') return;
 
             const categoriasUnicas = [...new Set(listaVideos.map(v => v.categoria))];
 
@@ -172,7 +223,7 @@
                             <h2 class="text-xl md:text-2xl font-black text-gray-100 mb-6 tracking-wide uppercase border-l-4 border-green-500 pl-3">${cat}</h2>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     `;
-                    
+
                     videosCat.forEach(video => {
                         seccionHTML += `
                             <div class="bg-gradient-to-br from-green-950 to-gray-900 rounded-2xl overflow-hidden border-2 border-green-500 shadow-xl flex flex-col justify-between p-6">
@@ -223,12 +274,16 @@
                                 <h2 class="text-xl md:text-2xl font-black text-gray-100 mb-6 tracking-wide uppercase border-l-4 border-green-500 pl-3">${tituloSeccion}</h2>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
                         `;
-                        
+
                         videosTorneo.forEach(video => {
+                            const badgeVivo = video.esVivo
+                                ? `<span class="absolute top-2 left-2 bg-red-600 text-white px-2 py-0.5 rounded text-[11px] font-black uppercase tracking-wider shadow">🔴 EN VIVO</span>`
+                                : '';
                             filaHTML += `
                                 <div class="bg-gray-800 rounded-2xl overflow-hidden border border-gray-700 hover:border-green-500 transition-all duration-300 relative group flex flex-col shadow-lg cursor-pointer" onclick="openDetalleModal('${video.id}')">
                                     <div class="h-40 bg-gray-900 relative">
-                                        <img src="${video.thumbnail}" onerror="this.src='https://raw.githubusercontent.com/uribematy2-blip/ZOOM-DEL-VALLE/35bf9d9e6c73866513e449e25f310f28f24623ff/LOGO%20ZOOM.jpg'" class="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500">
+                                        <img src="${video.thumbnail}" onerror="this.src='${LOGO_URL}'" class="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500">
+                                        ${badgeVivo}
                                         <span class="absolute top-2 right-2 bg-black bg-opacity-90 px-2.5 py-1 rounded-md text-green-400 font-extrabold text-sm border border-gray-600 shadow">$${video.price}</span>
                                     </div>
                                     <div class="p-4 flex flex-col justify-between flex-grow">
@@ -236,8 +291,8 @@
                                             <p class="text-[11px] text-blue-400 font-black uppercase tracking-widest mb-1.5">${video.torneo}</p>
                                             <h3 class="text-sm font-bold text-gray-100 leading-snug line-clamp-3 group-hover:text-green-400 transition">${video.title}</h3>
                                         </div>
-                                        <div class="mt-4 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs text-center transition shadow">
-                                            Ver Detalle / Comprar
+                                        <div class="mt-4 w-full ${video.esVivo ? 'bg-red-600 hover:bg-red-500' : 'bg-blue-600 hover:bg-blue-500'} text-white font-bold py-2 rounded-xl text-xs text-center transition shadow">
+                                            ${video.esVivo ? '🔴 Ver / Comprar Vivo' : 'Ver Detalle / Comprar'}
                                         </div>
                                     </div>
                                 </div>
@@ -258,9 +313,18 @@
 
             document.getElementById('modal-img').src = video.thumbnail;
             document.getElementById('modal-precio').innerText = `$${video.price}`;
-            document.getElementById('modal-torneo').innerText = video.torneo;
+            document.getElementById('modal-torneo').innerText = video.esVivo ? `🔴 EN VIVO • ${video.torneo}` : video.torneo;
             document.getElementById('modal-categoria').innerText = video.categoria;
             document.getElementById('modal-titulo').innerText = video.title;
+
+            const btnComprar = document.getElementById('modal-btn-comprar');
+            if (video.esVivo) {
+                btnComprar.className = 'w-full bg-red-600 hover:bg-red-500 text-white font-black py-3.5 rounded-xl text-base transition shadow-lg flex items-center justify-center gap-2';
+                btnComprar.innerText = '🔴 COMPRAR ACCESO AL VIVO';
+            } else {
+                btnComprar.className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3.5 rounded-xl text-base transition shadow-lg flex items-center justify-center gap-2';
+                btnComprar.innerText = '💳 COMPRAR ACCESO AHORA';
+            }
 
             document.getElementById('detalle-modal').classList.remove('hidden');
         }
@@ -270,8 +334,10 @@
         }
 
         function cerrarAbrirPago() {
+            const idActual = selectedVideoId;
+            const tipo = allVideos[idActual]?.esVivo ? 'vivo' : 'video';
             closeDetalleModal();
-            openModal(selectedVideoId, 'video');
+            openModal(idActual, tipo);
         }
 
         function openModal(id, tipo) {
@@ -279,6 +345,9 @@
             if (tipo === 'servicio') {
                 document.getElementById('modal-pago-titulo').innerText = 'Contratar Servicio';
                 document.getElementById('modal-pago-desc').innerText = 'Ingresá tu correo para coordinar la entrega de tu material.';
+            } else if (tipo === 'vivo') {
+                document.getElementById('modal-pago-titulo').innerText = 'Boletería En Vivo';
+                document.getElementById('modal-pago-desc').innerText = 'Ingresá tu correo para ir a Mercado Pago y acceder al vivo al aprobarse.';
             } else {
                 document.getElementById('modal-pago-titulo').innerText = 'Boletería Virtual';
                 document.getElementById('modal-pago-desc').innerText = 'Ingresá tu correo para continuar con el pago seguro.';
@@ -295,11 +364,11 @@
         document.getElementById('btn-pagar').addEventListener('click', async () => {
             const email = document.getElementById('user-email').value;
             if (!email || !email.includes('@')) return alert('Ingresá un correo válido.');
-            
+
             const btn = document.getElementById('btn-pagar');
-            btn.innerText = 'Redirigiendo...'; 
+            btn.innerText = 'Redirigiendo...';
             btn.disabled = true;
-            
+
             try {
                 const res = await fetch('/crear-pago', {
                     method: 'POST',
@@ -310,7 +379,7 @@
                 if (data.init_point) window.location.href = data.init_point;
             } catch (e) {
                 alert('Error al conectar con Mercado Pago.');
-                btn.innerText = 'Ir a Mercado Pago'; 
+                btn.innerText = 'Ir a Mercado Pago';
                 btn.disabled = false;
             }
         });
