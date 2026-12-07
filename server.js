@@ -11,6 +11,14 @@ const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN 
 
 // --- CATÁLOGO COMPLETO DE ZOOM DEL VALLE ---
 const videoCatalog = {
+    'vivo-1': {
+        title: 'SEMI FINALES TORNEO NEUQUINO - NQN RUGBY VS CAI - SUB 14',
+        price: 10000,
+        youtubeId: 'Fx7ue4LhzvM',
+        torneo: 'TORNEO NEUQUINO',
+        categoria: 'SUB 14',
+        esVivo: true
+    },
     '1': { title: 'Los Perales vs Sporting', price: 80000, youtubeId: 'GFqJqDvKM-o', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '2': { title: 'PERALES VS MONTE HERMOSO', price: 80000, youtubeId: 'P0N2TelKRVI', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '3': { title: 'PERALES VS SAN JUAN', price: 80000, youtubeId: 'SnaUfNxgGBA', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
@@ -96,11 +104,11 @@ const videoCatalog = {
     '84': { title: 'PARTIDO ADICIONAL', price: 10000, youtubeId: '1psXc8IbbXU', torneo: 'INTEGRACION', categoria: 'GENERAL' },
 
     // --- SERVICIO DE ANÁLISIS DE VIDEO ---
-    'servicio-analisis': { 
-        title: 'Análisis y Recorte de Jugadas Claves', 
-        price: 20000, 
-        youtubeId: '', 
-        torneo: 'TU VIDEO', 
+    'servicio-analisis': {
+        title: 'Análisis y Recorte de Jugadas Claves',
+        price: 20000,
+        youtubeId: '',
+        torneo: 'TU VIDEO',
         categoria: 'SERVICIOS EXCLUSIVOS',
         customThumbnail: 'https://raw.githubusercontent.com/uribematy2-blip/ZOOM-DEL-VALLE/35bf9d9e6c73866513e449e25f310f28f24623ff/LOGO%20ZOOM.jpg'
     }
@@ -111,7 +119,6 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/api/videos', (req, res) => {
     const catalogSafe = {};
     for (const key in videoCatalog) {
-        // Usamos sddefault.jpg para alta calidad estable en el 99% de los videos de YouTube
         let thumb = videoCatalog[key].customThumbnail || `https://img.youtube.com/vi/${videoCatalog[key].youtubeId}/sddefault.jpg`;
         catalogSafe[key] = {
             id: key,
@@ -119,6 +126,7 @@ app.get('/api/videos', (req, res) => {
             price: videoCatalog[key].price,
             torneo: videoCatalog[key].torneo,
             categoria: videoCatalog[key].categoria,
+            esVivo: Boolean(videoCatalog[key].esVivo),
             thumbnail: thumb
         };
     }
@@ -128,8 +136,8 @@ app.get('/api/videos', (req, res) => {
 app.post('/crear-pago', async (req, res) => {
     try {
         const { videoId, emailComprador } = req.body;
-        const video = videoCatalog[videoId]; 
-        
+        const video = videoCatalog[videoId];
+
         if (!video) return res.status(404).json({ error: 'Video o Servicio no encontrado' });
 
         const preference = new Preference(client);
@@ -188,7 +196,8 @@ app.get('/exito', (req, res) => {
     }
 
     const youtubeLink = `https://youtube.com/watch?v=${video.youtubeId}`;
-    const mensajeWpp = encodeURIComponent(`Hola Zoom del Valle, acabo de comprar el acceso a "${video.title}" (Código: ${videoId}). Mi pago está aprobado, ¿me guardás el contacto?`);
+    const textoBoton = video.esVivo ? '🔴 ENTRAR A LA TRANSMISIÓN EN VIVO' : '▶ VER PARTIDO EN YOUTUBE';
+    const mensajeWpp = encodeURIComponent(`Hola Zoom del Valle, acabo de comprar el acceso a "${video.title}" (Código: ${videoId}). Mi pago está aprobado.`);
     const whatsappLink = `https://wa.me/5492948410629?text=${mensajeWpp}`;
 
     res.send(`
@@ -204,15 +213,15 @@ app.get('/exito', (req, res) => {
             <div class="bg-gray-800 p-8 rounded-xl border border-gray-700 text-center max-w-lg shadow-2xl">
                 <div class="text-green-400 text-5xl mb-4">✓</div>
                 <h1 class="text-3xl font-bold mb-2">¡Pago Aprobado!</h1>
-                <p class="mb-6 text-gray-300">Acceso liberado al partido:<br><strong class="text-white text-lg">${video.title}</strong></p>
+                <p class="mb-6 text-gray-300">Acceso liberado a:<br><strong class="text-white text-lg">${video.title}</strong></p>
                 
-                <a href="${youtubeLink}" target="_blank" class="bg-blue-600 hover:bg-blue-500 px-8 py-4 rounded-lg text-lg font-bold block mb-6 transition transform hover:scale-105 shadow-lg">
-                    ▶ VER PARTIDO EN YOUTUBE
+                <a href="${youtubeLink}" target="_blank" class="${video.esVivo ? 'bg-red-600 hover:bg-red-500' : 'bg-blue-600 hover:bg-blue-500'} px-8 py-4 rounded-lg text-lg font-bold block mb-6 transition transform hover:scale-105 shadow-lg">
+                    ${textoBoton}
                 </a>
 
                 <hr class="border-gray-600 mb-6">
 
-                <p class="text-xs text-gray-400 mb-3">¿Querés reportar este acceso o guardarlo en tu celu?</p>
+                <p class="text-xs text-gray-400 mb-3">¿Querés guardar el contacto o consultar por este acceso?</p>
                 <a href="${whatsappLink}" target="_blank" class="bg-green-600 hover:bg-green-500 px-6 py-3 rounded-lg text-sm font-bold block transition flex items-center justify-center gap-2">
                     📱 Guardar / Consultar por WhatsApp
                 </a>
@@ -224,4 +233,3 @@ app.get('/exito', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Corriendo en puerto ${PORT}`));
-    
