@@ -19,6 +19,38 @@ const videoCatalog = {
         categoria: 'SUB 14',
         esVivo: true
     },
+    'vivo-2': {
+        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS SAN JORGE - SUB 16',
+        price: 10000,
+        youtubeId: '8xvQHa3_T0k',
+        torneo: 'TORNEO NEUQUINO',
+        categoria: 'SUB 16',
+        esVivo: true
+    },
+    'vivo-3': {
+        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS SAN JORGE - SUB 16',
+        price: 10000,
+        youtubeId: 'bdt5FniNvJ8',
+        torneo: 'TORNEO NEUQUINO',
+        categoria: 'DAMAS SUB 19',
+        esVivo: true
+    },
+    'vivo-4': {
+        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS NQN B',
+        price: 10000,
+        youtubeId: 'M8VU542wJzE',
+        torneo: 'TORNEO NEUQUINO',
+        categoria: 'INTERMEDIA',
+        esVivo: true
+    },
+    'vivo-5': {
+        title: 'SEMI FINALES TORNEO NEUQUINO - SAN JORGE VS CAI',
+        price: 10000,
+        youtubeId: 'rVQuKSwtSow',
+        torneo: 'TORNEO NEUQUINO',
+        categoria: 'DAMAS MAYORES',
+        esVivo: true
+    },
     '1': { title: 'Los Perales vs Sporting', price: 80000, youtubeId: 'GFqJqDvKM-o', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '2': { title: 'PERALES VS MONTE HERMOSO', price: 80000, youtubeId: 'P0N2TelKRVI', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '3': { title: 'PERALES VS SAN JUAN', price: 80000, youtubeId: 'SnaUfNxgGBA', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
