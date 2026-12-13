@@ -12,43 +12,51 @@ const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN 
 // --- CATÁLOGO COMPLETO DE ZOOM DEL VALLE ---
 const videoCatalog = {
     'vivo-1': {
-        title: 'SEMI FINALES TORNEO NEUQUINO - NQN RUGBY VS CAI - SUB 14',
+        title: 'FINALES SUB 14 - SAN JORGE VS ALTA BARDA - 9:00HS',
         price: 10000,
-        youtubeId: 'Fx7ue4LhzvM',
-        torneo: 'TORNEO NEUQUINO',
-        categoria: 'SUB 14',
+        youtubeId: 'FsaO5G4hj7c',
+        torneo: 'FINALES TORNEO NEUQUINO',
+        categoria: 'DAMAS SUB 14',
         esVivo: true
     },
     'vivo-2': {
-        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS SAN JORGE - SUB 16',
+        title: 'FINALES SUB 16 - NQN RUGBY VS ALTA BARDA - 10:30HS',
         price: 10000,
-        youtubeId: '8xvQHa3_T0k',
-        torneo: 'TORNEO NEUQUINO',
+        youtubeId: '05LMNizN7Dk',
+        torneo: 'FINALES TORNEO NEUQUINO',
         categoria: 'SUB 16',
         esVivo: true
     },
     'vivo-3': {
-        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS SAN JORGE - SUB 16',
+        title: 'FINALES SUB 19 - NQN RUGBY VS ALTA BARDA - 12:00HS',
         price: 10000,
-        youtubeId: 'bdt5FniNvJ8',
-        torneo: 'TORNEO NEUQUINO',
+        youtubeId: 'bKhjsFlsEz8',
+        torneo: 'FINALES TORNEO NEUQUINO',
         categoria: 'DAMAS SUB 19',
         esVivo: true
     },
     'vivo-4': {
-        title: 'SEMI FINALES TORNEO NEUQUINO - ALTA BARDA VS NQN B',
+        title: 'FINAL INTERMEDIA DAMAS: CAI VS NQN RUGBY 13.30',
         price: 10000,
-        youtubeId: 'M8VU542wJzE',
-        torneo: 'TORNEO NEUQUINO',
+        youtubeId: '1G5nBPdo_ME',
+        torneo: 'FINALES TORNEO NEUQUINO',
         categoria: 'INTERMEDIA',
         esVivo: true
     },
     'vivo-5': {
-        title: 'SEMI FINALES TORNEO NEUQUINO - SAN JORGE VS CAI',
+        title: 'FINAL DAMAS: SAN JORGE VS NQN RUGBY 15:00HS',
         price: 10000,
-        youtubeId: 'rVQuKSwtSow',
-        torneo: 'TORNEO NEUQUINO',
+        youtubeId: 'P5v5llus7Rw',
+        torneo: 'FINALES TORNEO NEUQUINO',
         categoria: 'DAMAS MAYORES',
+        esVivo: true
+    },
+    'vivo-6': {
+        title: 'FINAL CABALLEROS: SAN JORGE VS NQN RUGBY 16.30HS',
+        price: 10000,
+        youtubeId: 'B8oZ8KPjo5g',
+        torneo: 'FINALES TORNEO NEUQUINO',
+        categoria: 'CABALLEROS',
         esVivo: true
     },
     '1': { title: 'Los Perales vs Sporting', price: 80000, youtubeId: 'GFqJqDvKM-o', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
