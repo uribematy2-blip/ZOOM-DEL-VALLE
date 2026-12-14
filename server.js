@@ -13,51 +13,45 @@ const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN 
 const videoCatalog = {
     'vivo-1': {
         title: 'FINALES SUB 14 - SAN JORGE VS ALTA BARDA - 9:00HS',
-        price: 10000,
+        price: 15000,
         youtubeId: 'FsaO5G4hj7c',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS SUB 14',
-        esVivo: true
+        categoria: 'DAMAS SUB 14'
     },
     'vivo-2': {
         title: 'FINALES SUB 16 - NQN RUGBY VS ALTA BARDA - 10:30HS',
-        price: 10000,
+        price: 15000,
         youtubeId: '05LMNizN7Dk',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'SUB 16',
-        esVivo: true
+        categoria: 'SUB 16'
     },
     'vivo-3': {
         title: 'FINALES SUB 19 - NQN RUGBY VS ALTA BARDA - 12:00HS',
-        price: 10000,
+        price: 15000,
         youtubeId: 'bKhjsFlsEz8',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS SUB 19',
-        esVivo: true
+        categoria: 'DAMAS SUB 19'
     },
     'vivo-4': {
         title: 'FINAL INTERMEDIA DAMAS: CAI VS NQN RUGBY 13.30',
-        price: 10000,
+        price: 15000,
         youtubeId: '1G5nBPdo_ME',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'INTERMEDIA',
-        esVivo: true
+        categoria: 'INTERMEDIA'
     },
     'vivo-5': {
         title: 'FINAL DAMAS: SAN JORGE VS NQN RUGBY 15:00HS',
-        price: 10000,
+        price: 15000,
         youtubeId: 'P5v5llus7Rw',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS MAYORES',
-        esVivo: true
+        categoria: 'DAMAS MAYORES'
     },
     'vivo-6': {
         title: 'FINAL CABALLEROS: SAN JORGE VS NQN RUGBY 16.30HS',
-        price: 10000,
+        price: 15000,
         youtubeId: 'B8oZ8KPjo5g',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'CABALLEROS',
-        esVivo: true
+        categoria: 'CABALLEROS'
     },
     '1': { title: 'Los Perales vs Sporting', price: 80000, youtubeId: 'GFqJqDvKM-o', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '2': { title: 'PERALES VS MONTE HERMOSO', price: 80000, youtubeId: 'P0N2TelKRVI', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
