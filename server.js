@@ -9,49 +9,90 @@ app.use(express.static(__dirname));
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
 
+// Extrae fecha YYYY-MM-DD si el título empieza con DDMMYYYY, o usa la fecha explícita
+function parseMatchDate(item) {
+    if (item.fecha) return item.fecha;
+    const match = String(item.title || '').trim().match(/^(\d{2})(\d{2})(\d{4})\b/);
+    if (match) {
+        const [, dd, mm, yyyy] = match;
+        return `${yyyy}-${mm}-${dd}`;
+    }
+    return '2026-01-01';
+}
+
 // --- CATÁLOGO COMPLETO DE ZOOM DEL VALLE ---
 const videoCatalog = {
+    'final-damas-sj-nqn': {
+        title: 'FINAL DAMAS - SAN JORGE VS NQN RUGBY',
+        price: 15000,
+        youtubeId: 'KeyZsxBClz8',
+        torneo: 'FINALES TORNEO NEUQUINO',
+        categoria: 'DAMAS MAYORES',
+        fecha: '2026-12-14',
+        esUltimo: true
+    },
+    'final-caballeros-sj-nqn': {
+        title: 'FINAL CABALLEROS - SAN JORGE VS NQN RUGBY',
+        price: 15000,
+        youtubeId: 'ehMQ7FdLfIo',
+        torneo: 'FINALES TORNEO NEUQUINO',
+        categoria: 'CABALLEROS',
+        fecha: '2026-12-14',
+        esUltimo: true
+    },
     'vivo-1': {
         title: 'FINALES SUB 14 - SAN JORGE VS ALTA BARDA - 9:00HS',
         price: 15000,
         youtubeId: 'FsaO5G4hj7c',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS SUB 14'
+        categoria: 'DAMAS SUB 14',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     'vivo-2': {
         title: 'FINALES SUB 16 - NQN RUGBY VS ALTA BARDA - 10:30HS',
         price: 15000,
         youtubeId: '05LMNizN7Dk',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'SUB 16'
+        categoria: 'SUB 16',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     'vivo-3': {
         title: 'FINALES SUB 19 - NQN RUGBY VS ALTA BARDA - 12:00HS',
         price: 15000,
         youtubeId: 'bKhjsFlsEz8',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS SUB 19'
+        categoria: 'DAMAS SUB 19',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     'vivo-4': {
         title: 'FINAL INTERMEDIA DAMAS: CAI VS NQN RUGBY 13.30',
         price: 15000,
         youtubeId: '1G5nBPdo_ME',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'INTERMEDIA'
+        categoria: 'INTERMEDIA',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     'vivo-5': {
         title: 'FINAL DAMAS: SAN JORGE VS NQN RUGBY 15:00HS',
         price: 15000,
         youtubeId: 'P5v5llus7Rw',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'DAMAS MAYORES'
+        categoria: 'DAMAS MAYORES',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     'vivo-6': {
         title: 'FINAL CABALLEROS: SAN JORGE VS NQN RUGBY 16.30HS',
         price: 15000,
         youtubeId: 'B8oZ8KPjo5g',
         torneo: 'FINALES TORNEO NEUQUINO',
-        categoria: 'CABALLEROS'
+        categoria: 'CABALLEROS',
+        fecha: '2026-12-13',
+        esUltimo: true
     },
     '1': { title: 'Los Perales vs Sporting', price: 80000, youtubeId: 'GFqJqDvKM-o', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
     '2': { title: 'PERALES VS MONTE HERMOSO', price: 80000, youtubeId: 'P0N2TelKRVI', torneo: 'CAC B', categoria: 'DAMAS SUB 19' },
@@ -151,18 +192,31 @@ const videoCatalog = {
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 app.get('/api/videos', (req, res) => {
-    const catalogSafe = {};
-    for (const key in videoCatalog) {
-        let thumb = videoCatalog[key].customThumbnail || `https://img.youtube.com/vi/${videoCatalog[key].youtubeId}/sddefault.jpg`;
-        catalogSafe[key] = {
+    const entries = Object.entries(videoCatalog).map(([key, item]) => {
+        const thumb = item.customThumbnail || `https://img.youtube.com/vi/${item.youtubeId}/sddefault.jpg`;
+        return {
             id: key,
-            title: videoCatalog[key].title,
-            price: videoCatalog[key].price,
-            torneo: videoCatalog[key].torneo,
-            categoria: videoCatalog[key].categoria,
-            esVivo: Boolean(videoCatalog[key].esVivo),
+            title: item.title,
+            price: item.price,
+            torneo: item.torneo,
+            categoria: item.categoria,
+            fecha: parseMatchDate(item),
+            esVivo: Boolean(item.esVivo),
+            esUltimo: Boolean(item.esUltimo),
             thumbnail: thumb
         };
+    });
+
+    // Ordenar por fecha descendente (más recientes primero), manteniendo el servicio al final
+    entries.sort((a, b) => {
+        if (a.id === 'servicio-analisis') return 1;
+        if (b.id === 'servicio-analisis') return -1;
+        return b.fecha.localeCompare(a.fecha);
+    });
+
+    const catalogSafe = {};
+    for (const item of entries) {
+        catalogSafe[item.id] = item;
     }
     res.json(catalogSafe);
 });
